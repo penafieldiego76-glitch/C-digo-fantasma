@@ -19,7 +19,69 @@
 </form>
 
 <script>
-// AQUÍ IRÁ EL CÓDIGO DEL JUEGO
+let rama = "main";
+let terminado = false;
+
+// Los archivos de cada rama: aquí puedes cambiar la historia
+const ramas = {
+  main: {
+    "leeme.txt": "Si estás leyendo esto, ya no estoy.\nNo todo se ve a simple vista. Mira TODOS los archivos.\n- Elena",
+    "diario.txt": "12 de marzo: alguien hace commits con mi nombre mientras duermo.",
+    ".nota": "Escondí la verdad en otra rama.\nSu nombre, visto en un espejo, es: oraf"
+  },
+  faro: {
+    "mensaje.txt": "La última puerta pide una clave.\nCada letra avanzó un paso en el abecedario: MVA\nCuando la tengas, escribe: clave PALABRA"
+  }
+};
+
+function escribir(texto) {
+  document.getElementById("salida").textContent += texto + "\n\n";
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+function ejecutar(texto) {
+  const c = texto.trim().toLowerCase().replace(/\s+/g, " ");
+  const archivos = ramas[rama];
+
+  if (c === "ayuda") {
+    return "Comandos:\n ls            ver archivos\n ls -a         ver todos los archivos\n cat ARCHIVO   leer un archivo\n git log       ver el historial\n git checkout RAMA   cambiar de rama\n ayuda         ver esta lista";
+  }
+  if (c === "ls" || c === "ls -a") {
+    return Object.keys(archivos).filter(n => c === "ls -a" || !n.startsWith(".")).join("   ");
+  }
+  if (c.startsWith("cat ")) {
+    const nombre = c.slice(4);
+    return Object.hasOwn(archivos, nombre) ? archivos[nombre] : "Ese archivo no existe.";
+  }
+  if (c === "git log") {
+    return "a3f9  Elena  hoy, 03:33   '¿Sigues ahí?'\n91bc  Elena  hace 3 años  'No confíen en la rama main'";
+  }
+  if (c.startsWith("git checkout ")) {
+    const destino = c.slice(13);
+    if (!Object.hasOwn(ramas, destino)) return "Esa rama no existe.";
+    rama = destino;
+    return "Cambiaste a la rama '" + rama + "'.";
+  }
+  if (c.startsWith("clave ")) {
+    if (rama !== "faro") return "Aquí no hay ninguna puerta.";
+    if (c !== "clave luz") return "Clave incorrecta.";
+    terminado = true;
+    return "ACCESO CONCEDIDO\n\nUn nuevo commit aparece en pantalla:\n'Gracias. Ahora ven al faro. No vengas de noche.'\n\n--- FIN DEL CAPÍTULO 1 ---\n(Recarga la página para volver a jugar)";
+  }
+  return "Comando desconocido. Escribe: ayuda";
+}
+
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const campo = document.getElementById("entrada");
+  const texto = campo.value;
+  campo.value = "";
+  if (!texto.trim() || terminado) return;
+  escribir("$ " + texto);
+  escribir(ejecutar(texto));
+});
+
+escribir("CÓDIGO FANTASMA\n\nEncontraste el repositorio de Elena, una programadora desaparecida hace 3 años.\nAlguien acaba de hacer un commit con su nombre.\n\nEscribe 'ayuda' para empezar.");
 </script>
 </body>
 </html>
